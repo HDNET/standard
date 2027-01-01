@@ -1,0 +1,10 @@
+#!/bin/sh
+# Checks the message with the config the frontend projects use. commitlint itself lets merge, revert and fixup commits pass.
+if ! command -v npx >/dev/null; then
+  echo "commit-msg: not checked, npx is missing" >&2
+  exit 0
+fi
+
+# commitlint looks for the config in the project, but npx installs it next to commitlint
+exec npx --yes --loglevel=error --package=@commitlint/cli@21 --package=@hdnet/commitlint-config@2 -- \
+  sh -c 'exec commitlint --extends "$(dirname "$(dirname "$(command -v commitlint)")")/@hdnet/commitlint-config/index.js" --edit "$1"' commitlint "$1"

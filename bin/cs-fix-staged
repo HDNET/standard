@@ -1,0 +1,15 @@
+#!/bin/sh
+# Fixes the given staged PHP files and stages the result.
+for file in "$@"; do
+  if ! git diff --quiet -- "$file"; then
+    # Staging the whole file would add changes that were left out on purpose
+    partial="$partial
+  $file"
+  fi
+done
+if [ -n "$partial" ]; then
+  echo "Only partly staged, stage or stash the rest first:$partial" >&2
+  exit 1
+fi
+
+vendor/bin/php-cs-fixer fix --path-mode=intersection --config="$(dirname "$0")/../php-cs-fixer.php" -- "$@" && git add -- "$@"

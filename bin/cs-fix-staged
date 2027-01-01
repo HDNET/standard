@@ -12,4 +12,4 @@ if [ -n "$partial" ]; then
   exit 1
 fi
 
-vendor/bin/php-cs-fixer fix --path-mode=intersection --config=vendor/hdnet/standard/php-cs-fixer.php -- "$@" && git add -- "$@"
+vendor/bin/php-cs-fixer fix --path-mode=intersection --config="$(dirname "$0")/../php-cs-fixer.php" -- "$@" && git add -- "$@"

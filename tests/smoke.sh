@@ -3,6 +3,7 @@
 set -euo pipefail
 
 package=$(cd "$(dirname "$0")/.." && pwd)
+name=$(php -r 'echo json_decode(file_get_contents($argv[1]))->name;' "$package/composer.json")
 project=$(mktemp -d)
 trap 'rm -rf "$project"' EXIT
 cd "$project"
@@ -14,9 +15,9 @@ printf '<?php\nclass A { public function b(): int { return "x"; } public functio
 printf 'parameters:\n    level: 5\n    paths: [src]\n' > phpstan.neon
 cat > composer.json <<JSON
 {
-    "repositories": [{"type": "path", "url": "$package", "options": {"symlink": false, "versions": {"hdnet/standard": "1.0.0"}}}],
+    "repositories": [{"type": "path", "url": "$package", "options": {"symlink": false, "versions": {"$name": "1.0.0"}}}],
     "autoload": {"classmap": ["src"]},
-    "require-dev": {"hdnet/standard": "^1.0"},
+    "require-dev": {"$name": "^1.0"},
     "config": {"allow-plugins": {"phpstan/extension-installer": true}}
 }
 JSON
@@ -24,7 +25,7 @@ JSON
 
 fail() { echo "FAIL: $1"; exit 1; }
 
-cs=$(vendor/bin/php-cs-fixer check --config=vendor/hdnet/standard/php-cs-fixer.php 2>&1) && fail 'PHP-CS-Fixer found nothing'
+cs=$(vendor/bin/php-cs-fixer check --config="vendor/$name/php-cs-fixer.php" 2>&1) && fail 'PHP-CS-Fixer found nothing'
 grep -q 'src/A.php' <<< "$cs" || fail "PHP-CS-Fixer: $cs"
 grep -q 'ignored/B.php' <<< "$cs" && fail 'PHP-CS-Fixer checks ignored files'
 
@@ -37,7 +38,7 @@ class Annotations
         return $x[0]; }
 }
 PHP
-vendor/bin/php-cs-fixer fix --quiet --config=vendor/hdnet/standard/php-cs-fixer.php src/Annotations.php
+vendor/bin/php-cs-fixer fix --quiet --config="vendor/$name/php-cs-fixer.php" src/Annotations.php
 grep -qF '@return mixed' src/Annotations.php && grep -qF '/** @var int $y */' src/Annotations.php || fail 'PHP-CS-Fixer drops annotations PHPStan needs'
 rm src/Annotations.php
 
@@ -63,7 +64,7 @@ rm src/a.xlf
 
 if php -r 'exit(PHP_VERSION_ID >= 80000 ? 0 : 1);'; then
     "${COMPOSER_BINARY:-composer}" require --dev --no-interaction --quiet captainhook/captainhook
-    echo '{"config": {"includes": ["vendor/hdnet/standard/captainhook.json"]}}' > captainhook.json
+    echo "{\"config\": {\"includes\": [\"vendor/$name/captainhook.json\"]}}" > captainhook.json
     vendor/bin/captainhook install --force --only-enabled --quiet
     git config user.email test@example.org
     git config user.name Test

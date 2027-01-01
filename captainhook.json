@@ -1,55 +1,25 @@
 {
-  "config": {
-    "run-mode": "docker",
-    "run-exec": "lando",
-    "run-path": "captainhook"
-  },
-  "commit-msg": {
-    "enabled": true,
-    "actions": [
-      {
-        "action": "\\Ramsey\\CaptainHook\\ValidateConventionalCommit"
-      }
-    ]
-  },
-  "pre-push": {
-    "enabled": false,
-    "actions": []
-  },
-  "pre-commit": {
-    "enabled": true,
-    "actions": [
-      {
-        "action": "composer code:check"
-      }
-    ]
-  },
-  "prepare-commit-msg": {
-    "enabled": true,
-    "actions": [
-      {
-        "action": "\\Ramsey\\CaptainHook\\PrepareConventionalCommit"
-      }
-    ]
-  },
-  "post-commit": {
-    "enabled": false,
-    "actions": []
-  },
-  "post-merge": {
-    "enabled": false,
-    "actions": []
-  },
-  "post-checkout": {
-    "enabled": false,
-    "actions": []
-  },
-  "post-rewrite": {
-    "enabled": false,
-    "actions": []
-  },
-  "post-change": {
-    "enabled": false,
-    "actions": []
-  }
+    "pre-commit": {
+        "enabled": true,
+        "actions": [
+            {
+                "action": "vendor/bin/php-cs-fixer check --diff --path-mode=intersection --config=vendor/hdnet/standard/php-cs-fixer.php -- {$STAGED_FILES|of-type:php}",
+                "conditions": [
+                    {
+                        "exec": "\\CaptainHook\\App\\Hook\\Condition\\FileStaged\\OfType",
+                        "args": ["php"]
+                    }
+                ]
+            },
+            {
+                "action": "vendor/bin/phpstan analyse --no-progress --memory-limit=1G",
+                "conditions": [
+                    {
+                        "exec": "\\CaptainHook\\App\\Hook\\Condition\\FileStaged\\OfType",
+                        "args": ["php"]
+                    }
+                ]
+            }
+        ]
+    }
 }

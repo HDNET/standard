@@ -1,75 +1,41 @@
 {
-	"name": "hdnet/standard",
-	"type": "composer-plugin",
-	"description" : "HDNET code style and workflow standards for backend projects.",
-	"license": "GPL-2.0-or-later",
-	"minimum-stability": "stable",
-	"autoload": {
-		"psr-4": {
-			"HDNET\\Standard\\": "src/"
-		}
-	},
-	"require": {
-		"php": "^8.0",
-		"composer-plugin-api": "^2.0",
-		"captainhook/captainhook": "^5.10",
-		"friendsofphp/php-cs-fixer": "^3.8",
-		"ramsey/conventional-commits": "^1.3",
-		"rector/rector": "^0.12",
-		"phpstan/phpstan": "^1.5"
-	},
-    "require-dev": {
-        "composer/composer": "^2.0"
+    "name": "hdnet/standard",
+    "description": "PHP-CS-Fixer, PHPStan, Rector and a dependency check with the HDNET defaults",
+    "license": "GPL-2.0-or-later",
+    "type": "library",
+    "keywords": [
+        "dev",
+        "static analysis"
+    ],
+    "homepage": "https://github.com/HDNET/standard",
+    "require": {
+        "php": "^7.4 || ^8.0",
+        "ext-dom": "*",
+        "ext-libxml": "*",
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan": "^1.12 || ^2.4",
+        "phpstan/phpstan-doctrine": "^1.5 || ^2.1",
+        "phpstan/phpstan-mockery": "^1.1 || ^2.0",
+        "phpstan/phpstan-phpunit": "^1.4 || ^2.1",
+        "phpstan/phpstan-symfony": "^1.4 || ^2.1",
+        "rector/rector": "^1.2 || ^2.9",
+        "shipmonk/composer-dependency-analyser": "^1.8"
     },
-	"scripts":{
-		"post-autoload-dump": [
-			"@captainhook-setup"
-		],
-		"yaml-lint": [
-			"yaml-lint .lando.yml"
-		],
-		"captainhook-setup": [
-			"captainhook install --force"
-		],
-		"phpstan": [
-			"phpstan analyse src config --level 5"
-		],
-		"phpstan-ci": [
-			"@phpstan --no-interaction --no-ansi --memory-limit=2G --error-format=junit --no-progress"
-		],
-		"php-cs-fixer": [
-			"php-cs-fixer fix"
-		],
-		"php-cs-fixer-ci": [
-			"@php-cs-fixer --dry-run --no-ansi --show-progress=none --diff --format=junit"
-		],
-		"psalm": [
-			"psalm"
-		],
-		"psalm-ci": [
-			"@psalm --no-cache --no-file-cache --no-progress --memory-limit=2G --output-format=junit"
-		],
-		"rector": [
-			"rector"
-		],
-		"code": [
-			"@yaml-lint",
-			"@rector",
-			"@phpstan",
-			"@php-cs-fixer",
-			"@psalm --no-cache"
-		],
-		"code:check": [
-			"@yaml-lint",
-			"@phpstan",
-			"@php-cs-fixer --dry-run",
-			"@psalm"
-		]
-	},
-    "extra": {
-        "class": "HDNET\\Standard\\Composer\\Plugin",
-        "branch-alias": {
-            "dev-master": "3.1.x-dev"
-        }
+    "suggest": {
+        "captainhook/captainhook": "Runs the checks before a commit, needs PHP 8",
+        "helmich/typo3-typoscript-lint": "TypoScript linter for TYPO3",
+        "kleisli/flow-phpstan": "PHPStan extension for Neos and Flow 8",
+        "saschaegerer/phpstan-typo3": "PHPStan extension for TYPO3",
+        "ssch/typo3-rector": "Rector rules for TYPO3 upgrades"
+    },
+    "bin": [
+        "bin/xliff-lint"
+    ],
+    "config": {
+        "allow-plugins": {
+            "phpstan/extension-installer": true
+        },
+        "sort-packages": true
     }
 }

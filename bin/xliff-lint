@@ -1,0 +1,76 @@
+#!/usr/bin/env php
+<?php
+
+// Symfony's lint:xliff rejects the XLIFF 1.0 files TYPO3 projects use.
+
+declare(strict_types=1);
+
+$paths = array_slice($argv, 1);
+if ([] === $paths) {
+    fwrite(STDERR, "Usage: xliff-lint <file or directory>...\n");
+    exit(2);
+}
+
+$files = [];
+foreach ($paths as $path) {
+    if (is_file($path)) {
+        $files[] = $path;
+    } elseif (is_dir($path)) {
+        $directory = new RecursiveCallbackFilterIterator(
+            new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS),
+            static fn (SplFileInfo $file): bool => !in_array($file->getFilename(), ['vendor', 'node_modules', '.git'], true)
+        );
+        foreach (new RecursiveIteratorIterator($directory) as $file) {
+            if ('xlf' === $file->getExtension()) {
+                $files[] = $file->getPathname();
+            }
+        }
+    } else {
+        fwrite(STDERR, "$path does not exist\n");
+        exit(2);
+    }
+}
+
+libxml_use_internal_errors(true);
+$errors = 0;
+$report = static function (string $file, int $line, string $message) use (&$errors): void {
+    ++$errors;
+    echo "$file:$line $message\n";
+};
+
+foreach ($files as $file) {
+    $document = new DOMDocument();
+    if (!$document->load($file, LIBXML_NONET)) {
+        foreach (libxml_get_errors() as $error) {
+            $report($file, $error->line, trim($error->message));
+        }
+        libxml_clear_errors();
+        continue;
+    }
+
+    if ('xliff' !== $document->documentElement->localName) {
+        $report($file, 1, 'is not an XLIFF file');
+        continue;
+    }
+
+    foreach ($document->getElementsByTagName('file') as $section) {
+        $seen = [];
+        foreach (['trans-unit', 'unit'] as $tag) {
+            foreach ($section->getElementsByTagName($tag) as $unit) {
+                $id = $unit->getAttribute('id');
+                if ('' === $id) {
+                    $report($file, $unit->getLineNo(), 'unit without id');
+                } elseif (isset($seen[$id])) {
+                    $report($file, $unit->getLineNo(), "duplicate id \"$id\", first used in line {$seen[$id]}");
+                }
+                $seen[$id] = $seen[$id] ?? $unit->getLineNo();
+                if (0 === $unit->getElementsByTagName('source')->length) {
+                    $report($file, $unit->getLineNo(), "\"$id\" has no source");
+                }
+            }
+        }
+    }
+}
+
+echo count($files)." files, $errors errors\n";
+exit(0 === $errors ? 0 : 1);

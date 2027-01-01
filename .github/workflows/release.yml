@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Semantic Release
+        id: semantic
+        uses: cycjimmy/semantic-release-action@v5
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          semantic_version: 23.1.1
+          extra_plugins: |
+            @semantic-release/git@10
+            @semantic-release/changelog@6
+            @semantic-release/exec@6
+          extends: |
+            @hdnet/semantic-release-config@3.3.0
+      - name: Create GitHub release
+        if: steps.semantic.outputs.new_release_published == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.semantic.outputs.new_release_git_tag }}
+          NOTES: ${{ steps.semantic.outputs.new_release_notes }}
+        run: gh release create "$TAG" --verify-tag --title "$TAG" --notes "$NOTES"

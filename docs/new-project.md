@@ -21,3 +21,23 @@ The defaults for a new Symfony or TYPO3 project. Deviate where the project needs
 - Create test data with [`zenstruck/foundry`](https://github.com/zenstruck/foundry) instead of shared fixtures.
 - Never use real customer data.
 - Add Infection only if the CI runs it.
+
+## Optional
+
+**Known vulnerabilities:** Run `composer audit` in the CI, once per week and on every pull request that changes `composer.lock`. Do not put it into `code-check`, or a new advisory blocks unrelated work.
+
+**Secrets:** Scan for committed credentials with [`gitleaks`](https://github.com/gitleaks/gitleaks), in the CI and before a commit:
+
+```sh
+gitleaks git --redact                         # whole history, for the CI
+gitleaks git --pre-commit --staged --redact   # before a commit
+```
+
+A secret that was pushed once has to be rotated, removing the commit is not enough.
+
+**Architecture:** If the project has layers or modules, let a tool check their boundaries instead of every review:
+
+- [`deptrac/deptrac`](https://github.com/deptrac/deptrac) describes the allowed dependencies between layers in YAML.
+- [`phpat/phpat`](https://github.com/carlosas/phpat) writes the rules as PHP classes and runs inside PHPStan, so `code-check` covers it without another command.
+
+Pick one. Start with the one rule that matters most, for example that the domain does not use the framework.

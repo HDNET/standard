@@ -70,11 +70,17 @@ if php -r 'exit(PHP_VERSION_ID >= 80000 ? 0 : 1);'; then
     # CaptainHook compares with HEAD and fails without one
     git commit --quiet --allow-empty --no-verify --message 'Initial'
     git add .gitignore && git commit --quiet --message 'No PHP' > /dev/null 2>&1 || fail 'CaptainHook blocks a commit without PHP files'
+    printf '<?php\n\nfinal class Good\n{\npublic $a = "a";\n}\n' > src/A.php
+    printf 'parameters:\n    level: 0\n    paths: [src]\n' > phpstan.neon
+    git add src/A.php && echo '// later' >> src/A.php
+    hook=$(git commit --message 'Partial' 2>&1) && fail 'CaptainHook commits a partly staged file'
+    grep -q 'Only partly staged' <<< "$hook" || fail "CaptainHook: $hook"
+    git add src/A.php && git commit --quiet --message 'Good' > /dev/null 2>&1 || fail 'CaptainHook does not fix the staged file'
+    git show HEAD:src/A.php | grep -qF "public \$a = 'a';" || fail 'The fix is not part of the commit'
+    printf '<?php\n\nfinal class Good\n{\n    public function a(): int\n    {\n        return b();\n    }\n}\n' > src/A.php
     git add src/A.php
-    hook=$(git commit --message 'Bad' 2>&1) && fail 'CaptainHook lets a badly formatted file pass'
-    grep -q 'php-cs-fixer' <<< "$hook" || fail "CaptainHook: $hook"
-    printf '<?php\n\nfinal class Good\n{\n}\n' > src/A.php
-    git add src/A.php && git commit --quiet --message 'Good' > /dev/null 2>&1 || fail 'CaptainHook blocks a clean file'
+    hook=$(git commit --message 'Bad' 2>&1) && fail 'CaptainHook ignores PHPStan'
+    grep -q 'Function b not found' <<< "$hook" || fail "CaptainHook: $hook"
 fi
 
 vendor/bin/rector --version

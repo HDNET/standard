@@ -1,6 +1,6 @@
 # HDNET Standard
 
-PHP-CS-Fixer, PHPStan (with the Doctrine, Mockery, PHPUnit and Symfony extensions), Rector and a check for undeclared dependencies in one package, so that every project gets the same versions and the same code style. Covers HSR-3, HSR-6, HSR-7 and HSR-15 for PHP projects.
+PHP-CS-Fixer, PHPStan (with the Doctrine, Mockery, PHPUnit and Symfony extensions), Rector and a check for undeclared dependencies in one package, so that every project gets the same versions and the same code style.
 
 Starting a new project? Follow [docs/new-project.md](docs/new-project.md).
 
@@ -61,7 +61,7 @@ TYPO3, add `@lint` to `code-check`. Use `--fail-on-warnings` once the warnings a
 
 `deps:check` reports packages that the code uses but `composer.json` does not require, and packages nobody uses. Exceptions go into `composer-dependency-analyser.php`, see [its documentation](https://github.com/shipmonk-rnd/composer-dependency-analyser).
 
-Files ignored by Git are skipped by PHP-CS-Fixer. To exclude more, add a `.php-cs-fixer.dist.php` to the project and drop `--config`:
+Add `.php-cs-fixer.cache` to `.gitignore`. Files ignored by Git are skipped by PHP-CS-Fixer. To exclude more, add a `.php-cs-fixer.dist.php` to the project and drop `--config`:
 
 ```php
 <?php
@@ -86,7 +86,7 @@ ln -sf ../../vendor/hdnet/standard/hooks/commit-msg .git/hooks/commit-msg
 
 With husky, call `vendor/hdnet/standard/hooks/commit-msg "$1"` or commitlint itself.
 
-**Code:** `captainhook.json` checks the staged PHP files and runs PHPStan, without changing files. Require `captainhook/captainhook` and include it:
+**Code:** `captainhook.json` fixes and stages the staged PHP files with PHP-CS-Fixer, then runs PHPStan. It stops if a file is only partly staged. Require `captainhook/captainhook` and include it:
 
 ```json
 {

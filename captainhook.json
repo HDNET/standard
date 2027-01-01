@@ -3,7 +3,7 @@
         "enabled": true,
         "actions": [
             {
-                "action": "vendor/bin/php-cs-fixer check --diff --path-mode=intersection --config=vendor/hdnet/standard/php-cs-fixer.php -- {$STAGED_FILES|of-type:php}",
+                "action": "vendor/bin/cs-fix-staged {$STAGED_FILES|of-type:php}",
                 "conditions": [
                     {
                         "exec": "\\CaptainHook\\App\\Hook\\Condition\\FileStaged\\OfType",

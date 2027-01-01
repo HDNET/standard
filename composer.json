@@ -30,6 +30,7 @@
         "ssch/typo3-rector": "Rector rules for TYPO3 upgrades"
     },
     "bin": [
+        "bin/cs-fix-staged",
         "bin/xliff-lint"
     ],
     "config": {

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Checks the message against HSR-3 with the config the frontend projects use. commitlint itself lets merge, revert and fixup commits pass.
+# Checks the message with the config the frontend projects use. commitlint itself lets merge, revert and fixup commits pass.
 if ! command -v npx >/dev/null; then
   echo "commit-msg: not checked, npx is missing" >&2
   exit 0

@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-$projectDir = getcwd();
-
 return (new PhpCsFixer\Config())
     ->setRules([
         '@Symfony' => true,
@@ -12,9 +10,8 @@ return (new PhpCsFixer\Config())
         'phpdoc_to_comment' => false,
     ])
     ->setParallelConfig(PhpCsFixer\Runner\Parallel\ParallelConfigFactory::detect())
-    ->setCacheFile(sys_get_temp_dir().'/php-cs-fixer-'.md5($projectDir).'.cache')
     ->setFinder(
         (new PhpCsFixer\Finder())
-            ->in($projectDir)
+            ->in(getcwd())
             ->ignoreVCSIgnored(true)
     );

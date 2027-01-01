@@ -5,7 +5,8 @@ The defaults for a new Symfony or TYPO3 project. Deviate where the project needs
 1. **Checks:** Install `hdnet/standard` and copy the scripts from the [README](../README.md). Start PHPStan at level `max`, a new project needs no baseline.
 2. **Hooks:** Set up both Git hooks from the README.
 3. **CI:** Run `composer code-check` and `composer test` on every pull request. Nothing else, so that a local run and the CI give the same result.
-4. **Lock file:** Commit `composer.lock` in applications, ignore it in libraries.
+4. **Editor:** Copy `vendor/hdnet/standard/.editorconfig` into the project. It covers the files no tool formats, such as Fluid, Twig, TypoScript and YAML. Existing projects keep their own.
+5. **Lock file:** Commit `composer.lock` in applications, ignore it in libraries.
 
 ## Tests
 
